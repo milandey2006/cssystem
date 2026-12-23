@@ -2,13 +2,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
+import { SoftwareMegaPanel, SoftwareMobileList } from "./SoftwareMenu";
 import Logo from "@/public/logo/logo.png"
 
 // Main navigation. "Products" points at /brands (the brands-by-category
-// landing page). "Software" is a dropdown of the two in-house products:
-// Munshi (quotations/billing) and Attenza (cloud biometric attendance).
+// landing page). "Software" opens a mega-menu (component/SoftwareMenu.js)
+// styled after cloudcss.in: the six CloudCSS products, plus Munshi and Attenza.
 // Calculator and Blog live in the footer to keep the top bar short.
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -22,22 +24,7 @@ const NAV_LINKS = [
   },
   { href: "/projects", label: "Projects" },
   { href: "/certificates", label: "Certificates" },
-  {
-    label: "Software",
-    href: "/software",
-    children: [
-      {
-        href: "/software",
-        label: "Munshi",
-        desc: "Quotations, GST billing, stock & staff",
-      },
-      {
-        href: "/software/attenza",
-        label: "Attenza",
-        desc: "Cloud biometric attendance, payroll & gate",
-      },
-    ],
-  },
+  { label: "Software", href: "/software", mega: true },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -46,6 +33,35 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [softwareOpen, setSoftwareOpen] = useState(false);
   const [mobileSoftwareOpen, setMobileSoftwareOpen] = useState(false);
+
+  const closeTimer = useRef(null);
+  const openSoftware = () => {
+    clearTimeout(closeTimer.current);
+    setSoftwareOpen(true);
+  };
+  // Small delay so the pointer can travel from the link down to the panel.
+  const closeSoftwareSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setSoftwareOpen(false), 160);
+  };
+  const closeSoftware = () => {
+    clearTimeout(closeTimer.current);
+    setSoftwareOpen(false);
+  };
+
+  useEffect(() => {
+    if (!softwareOpen) return;
+    const onKey = (e) => e.key === "Escape" && closeSoftware();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [softwareOpen]);
+
+  // Close on route change.
+  useEffect(() => {
+    closeSoftware();
+  }, [pathname]);
+
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   const toggleMenu = () => setMenuOpen(!menuOpen);
   const closeMobile = () => {
@@ -76,16 +92,23 @@ export default function Header() {
             which avoids a horizontal scroll on tablets / small laptops. */}
         <nav className="hidden flex-1 items-center justify-center gap-4 xl:flex xl:gap-6">
           {NAV_LINKS.map((link) =>
-            link.children ? (
+            link.mega ? (
               <div
                 key={link.label}
-                className="relative"
-                onMouseEnter={() => setSoftwareOpen(true)}
-                onMouseLeave={() => setSoftwareOpen(false)}
+                onMouseEnter={openSoftware}
+                onMouseLeave={closeSoftwareSoon}
+                onFocus={openSoftware}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) closeSoftwareSoon();
+                }}
               >
                 <Link
                   href={link.href}
-                  className="flex items-center gap-1 whitespace-nowrap text-sm font-medium transition-colors hover:text-primary xl:text-base"
+                  aria-expanded={softwareOpen}
+                  aria-haspopup="true"
+                  className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-sm font-medium transition-colors hover:text-primary xl:text-base ${
+                    softwareOpen ? "bg-[#f2f5ff] text-[#3d5fe6]" : ""
+                  }`}
                 >
                   {link.label}
                   <ChevronDown
@@ -95,23 +118,9 @@ export default function Header() {
                   />
                 </Link>
                 {softwareOpen && (
-                  <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3">
-                    <div className="w-72 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
-                      {link.children.map((c) => (
-                        <Link
-                          key={c.href}
-                          href={c.href}
-                          onClick={() => setSoftwareOpen(false)}
-                          className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-blue-50"
-                        >
-                          <span className="block font-semibold text-gray-900">
-                            {c.label}
-                          </span>
-                          <span className="mt-0.5 block text-xs text-gray-500">
-                            {c.desc}
-                          </span>
-                        </Link>
-                      ))}
+                  <div className="absolute inset-x-0 top-full z-50 pt-2">
+                    <div className="container mx-auto px-4">
+                      <SoftwareMegaPanel onNavigate={closeSoftware} />
                     </div>
                   </div>
                 )}
@@ -157,13 +166,13 @@ export default function Header() {
 
       {/* Mobile Menu */}
       <nav
-        className={`xl:hidden bg-background border-t border-gray-700 transition-max-height duration-300 ease-in-out overflow-hidden ${
-          menuOpen ? "max-h-[40rem]" : "max-h-0"
+        className={`xl:hidden bg-background border-t border-gray-700 transition-max-height duration-300 ease-in-out ${
+          menuOpen ? "max-h-[calc(100vh-4rem)] overflow-y-auto" : "max-h-0 overflow-hidden"
         }`}
       >
         <ul className="flex flex-col gap-4 p-4">
           {NAV_LINKS.map((link) =>
-            link.children ? (
+            link.mega ? (
               <li key={link.label}>
                 <button
                   type="button"
@@ -178,23 +187,7 @@ export default function Header() {
                   />
                 </button>
                 {mobileSoftwareOpen && (
-                  <div className="mt-3 space-y-3 border-l-2 border-gray-100 pl-3">
-                    {link.children.map((c) => (
-                      <Link
-                        key={c.href}
-                        href={c.href}
-                        onClick={closeMobile}
-                        className="block"
-                      >
-                        <span className="block text-sm font-semibold text-gray-800 hover:text-primary">
-                          {c.label}
-                        </span>
-                        <span className="block text-xs text-gray-500">
-                          {c.desc}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
+                  <SoftwareMobileList onNavigate={closeMobile} />
                 )}
               </li>
             ) : (
@@ -214,6 +207,21 @@ export default function Header() {
           )}
         </ul>
       </nav>
+
+      {/* Dim the page behind the open Software panel, like cloudcss.in.
+          Portalled to <body> because the header's backdrop-blur would
+          otherwise trap a fixed element inside the header. */}
+      {softwareOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            aria-hidden="true"
+            onMouseEnter={closeSoftwareSoon}
+            onClick={closeSoftware}
+            className="mega-fade fixed inset-0 z-40 hidden bg-[#0e1a55]/25 xl:block"
+          />,
+          document.body
+        )}
     </header>
   );
 }

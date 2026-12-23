@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Inter } from "next/font/google";
+import { Inter, Anek_Latin } from "next/font/google";
 import Marquee from "@/component/Marquee";
 import Header from "../component/header";
 import Footer from "../component/footer";
@@ -8,6 +8,13 @@ import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL, BUSINESS } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"] });
+// Anek Latin is the CloudCSS brand face; used only by the Software mega-menu
+// so that panel looks like the cloudcss.in menu. Exposed as a CSS variable.
+const anek = Anek_Latin({
+  subsets: ["latin"],
+  variable: "--font-anek",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -144,7 +151,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
         />
       </head>
-      <body className={inter.className}>
+      <body className={`${inter.className} ${anek.variable}`}>
         <Analytics />
         <div className="relative flex min-h-screen flex-col">
           <Marquee
