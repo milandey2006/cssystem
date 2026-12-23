@@ -10,7 +10,7 @@ import Logo from "@/public/logo/logo.png"
 
 // Main navigation. "Products" points at /brands (the brands-by-category
 // landing page). "Software" opens a mega-menu (component/SoftwareMenu.js)
-// styled after cloudcss.in: the six CloudCSS products, plus Munshi and Attenza.
+// styled after cloudcss.in, listing the six CloudCSS products.
 // Calculator and Blog live in the footer to keep the top bar short.
 const NAV_LINKS = [
   { href: "/", label: "Home" },

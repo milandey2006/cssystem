@@ -14,8 +14,8 @@ import {
 // The "Software" mega-menu. Its look (Anek type, navy/indigo palette, sliding
 // row highlight, phone preview on the right, link bar at the bottom) follows the
 // Products menu on cloudcss.in, our cloud-software site, so the two feel like
-// one family. The six CloudCSS products link out to cloudcss.in; Munshi and
-// Attenza (pages on this site) sit in the bottom bar.
+// one family. The six CloudCSS products link out to cloudcss.in. (Munshi is
+// now Clasp and Attenza is now Influx Workforce, so they are not listed twice.)
 
 const CLOUD = "https://cloudcss.in";
 
@@ -71,11 +71,6 @@ export const SOFTWARE_GROUPS = [
       },
     ],
   },
-];
-
-export const OWN_SOFTWARE = [
-  { href: "/software", name: "Munshi", tagline: "Quotations, GST billing, stock & staff" },
-  { href: "/software/attenza", name: "Attenza", tagline: "Cloud biometric attendance & payroll" },
 ];
 
 export const SOFTWARE_FOOT = [
@@ -363,20 +358,6 @@ export function SoftwareMegaPanel({ onNavigate }) {
             {l.label}
           </ArrowLink>
         ))}
-        <span className="ml-auto flex items-center gap-4 text-[15px] text-[#46538a]">
-          Also on this site:
-          {OWN_SOFTWARE.map((s) => (
-            <Link
-              key={s.href}
-              href={s.href}
-              onClick={onNavigate}
-              title={s.tagline}
-              className="font-semibold text-[#0e1a55] transition-colors hover:text-[#3d5fe6]"
-            >
-              {s.name}
-            </Link>
-          ))}
-        </span>
       </div>
     </div>
   );
@@ -408,25 +389,6 @@ export function SoftwareMobileList({ onNavigate }) {
           </ul>
         </div>
       ))}
-      <div>
-        <p className="mb-1 text-[14px] font-[560] text-[#3d5fe6]">Also on this site</p>
-        <ul className="space-y-1">
-          {OWN_SOFTWARE.map((s) => (
-            <li key={s.href}>
-              <Link
-                href={s.href}
-                onClick={onNavigate}
-                className="block rounded-lg px-2 py-1.5 active:bg-[#f2f5ff]"
-              >
-                <span className="block text-[17px] font-[640] leading-tight">{s.name}</span>
-                <span className="block text-[14px] leading-snug text-[#46538a]">
-                  {s.tagline}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
       <div className="flex flex-col gap-2 border-t border-[#dbe3fb] pt-3 text-[15px]">
         {SOFTWARE_FOOT.map((l) => (
           <ArrowLink key={l.href} href={l.href} onClick={onNavigate} className="self-start">
